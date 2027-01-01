@@ -1,0 +1,9 @@
+<section id="convert-success" role="status" class="bg-success-container border border-sage rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+  <div class="flex items-start gap-gutter-sm">
+    {{ icon('check_circle', 'text-[24px] text-success shrink-0') }}
+    <div>
+      <h2 class="font-headline text-title-lg text-on-success-container">Inscription convertie en rendez-vous</h2>
+      <p class="text-body-md text-on-success-container">Le rendez-vous {{ appointment.code }} a été créé pour {{ appointment.client_name }} le {{ appointment.date|date_fr }} à {{ appointment.start_min|hhmm }}{% if stylist %} avec {{ stylist.name }}{% endif %}.</p>
+    </div>
+  </div>
+</section>

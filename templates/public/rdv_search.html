@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Gérer mon rendez-vous — Maison L'Atelier{% endblock %}
+{% block main_class %} flex-1 max-w-[680px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}
+{% block content %}
+<section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+  <div class="flex items-center gap-gutter-sm">
+    {{ icon('confirmation_number', 'text-[22px] text-primary') }}
+    <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Gérer mon rendez-vous</h1>
+  </div>
+  <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Saisissez votre code à 10 caractères pour consulter, reporter ou annuler votre créneau.</p>
+  <form action="{{ url_for('public.rdv_search') }}" method="get" class="flex flex-col gap-gutter-sm">
+    <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+      <span data-design-text-token="label-md" class="text-label-md text-on-surface">Code de rendez-vous</span>
+      <input type="text" name="code" maxlength="10" value="{{ code_value }}" placeholder="Ex. AB12CD34EF" required autocomplete="off" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm font-code text-code-md uppercase placeholder:text-on-surface-variant placeholder:font-body placeholder:normal-case focus:border-primary focus:ring-2 focus:ring-primary">
+    </label>
+    <div id="code-search-error" role="alert" class="text-body-md text-error"{% if not search_error %} hidden{% endif %}>{{ search_error or '' }}</div>
+    <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <span data-design-text-token="label-lg">Rechercher</span>
+    </button>
+  </form>
+</section>
+{% endblock %}

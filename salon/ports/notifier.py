@@ -1,0 +1,13 @@
+"""Port de notification — désactivé en V1 (aucune API externe)."""
+from __future__ import annotations
+
+from typing import Protocol
+
+from salon.domain.entities import Appointment, WaitlistEntry
+
+
+class Notifier(Protocol):
+    def booking_confirmed(self, appointment: Appointment) -> None: ...
+    def booking_rescheduled(self, appointment: Appointment) -> None: ...
+    def booking_cancelled(self, appointment: Appointment) -> None: ...
+    def waitlist_registered(self, entry: WaitlistEntry) -> None: ...

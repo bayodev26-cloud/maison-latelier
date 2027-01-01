@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Maison L'Atelier{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  {% set ep = request.endpoint or '' %}
+  {% set active_nav = 'accueil' if ep == 'public.index' else ('rdv' if ep in ('public.rdv_nouveau', 'public.rdv_nouveau_submit', 'public.creneaux') else ('waitlist' if ep.startswith('public.liste_attente') else ('manage' if ep in ('public.rdv_search', 'public.rdv_rechercher', 'public.rdv_detail', 'public.rdv_report', 'public.rdv_annuler') else ''))) %}
+  <div class="min-h-[1024px] flex flex-col">
+
+    <!-- En-tête client partagé -->
+    <header class="bg-surface border-b border-outline sticky top-0 z-30">
+      <div class="max-w-[1040px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-sm flex items-center justify-between gap-gutter-md">
+        <a href="{{ url_for('public.index') }}" class="inline-flex items-center gap-gutter-sm min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+          <span class="w-9 h-9 rounded-full bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+            {{ icon('content_cut', 'text-[20px]') }}
+          </span>
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Maison L&#39;Atelier</span>
+        </a>
+
+        <button type="button" aria-expanded="false" aria-controls="client-mobile-nav" aria-label="Ouvrir le menu de navigation" class="md:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded border border-outline-strong text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {{ icon('menu', 'text-[22px]') }}
+        </button>
+
+        <nav aria-label="Navigation principale" hx-boost="true" class="hidden md:flex items-center gap-gutter-xs">
+          <a href="{{ url_for('public.index') }}"{% if active_nav == 'accueil' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% endif %}>
+            <span data-design-text-token="label-md">Accueil</span>
+          </a>
+          <a href="{{ url_for('public.rdv_nouveau') }}"{% if active_nav == 'rdv' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% endif %}>
+            <span data-design-text-token="label-md">Prendre rendez-vous</span>
+          </a>
+          <a href="{{ url_for('public.liste_attente') }}"{% if active_nav == 'waitlist' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% endif %}>
+            <span data-design-text-token="label-md">Liste d&#39;attente</span>
+          </a>
+          <a href="{{ url_for('public.rdv_search') }}"{% if active_nav == 'manage' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"{% endif %}>
+            <span data-design-text-token="label-md">Gérer mon rendez-vous</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Menu mobile repliable -->
+      <nav id="client-mobile-nav" aria-label="Navigation mobile" hx-boost="true" hidden class="hidden md:hidden border-t border-outline bg-surface px-gutter-md py-gutter-sm flex flex-col gap-gutter-xs">
+        <a href="{{ url_for('public.index') }}"{% if active_nav == 'accueil' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>Accueil</a>
+        <a href="{{ url_for('public.rdv_nouveau') }}"{% if active_nav == 'rdv' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>Prendre rendez-vous</a>
+        <a href="{{ url_for('public.liste_attente') }}"{% if active_nav == 'waitlist' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>Liste d&#39;attente</a>
+        <a href="{{ url_for('public.rdv_search') }}"{% if active_nav == 'manage' %} aria-current="page" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="inline-flex items-center min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>Gérer mon rendez-vous</a>
+      </nav>
+    </header>
+
+    <main class="{% block main_class %} flex-1 max-w-[1040px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}">
+{% block content %}{% endblock %}
+    </main>
+
+    <!-- Pied de page client partagé -->
+    <footer class="bg-surface border-t border-outline mt-auto">
+      <div class="max-w-[1040px] mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md text-body-sm text-on-surface-variant">
+        <div>
+          <p class="font-medium text-on-surface">Maison L&#39;Atelier — 14 rue des Tilleuls, 69002 Lyon</p>
+          <p class="tabular-nums">Ouvert du lundi au samedi : 09h00–12h30 et 14h00–19h00 • 04 72 10 24 38</p>
+        </div>
+        <a href="{{ url_for('salon.connexion') }}" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-sm rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {{ icon('lock', 'text-[18px]') }}
+          <span data-design-text-token="label-md" class="font-label text-label-md">Espace salon</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

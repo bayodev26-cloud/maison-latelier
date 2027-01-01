@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Espace salon — Maison L'Atelier{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  {% set active_page = active_page|default('') %}
+  <div class="min-h-[1024px] flex flex-col lg:flex-row">
+
+    <!-- Barre latérale desktop / Menu mobile repliable partagé -->
+    <aside class="bg-surface border-b lg:border-b-0 lg:border-r border-outline lg:w-[240px] lg:shrink-0 lg:min-h-[1024px] flex flex-col">
+      <div class="px-gutter-md py-gutter-sm lg:py-gutter-lg flex items-center justify-between gap-gutter-sm border-b border-outline">
+        <a href="{{ url_for('salon.agenda') }}" class="inline-flex items-center gap-gutter-sm min-h-[44px]">
+          <span class="w-9 h-9 rounded-full bg-primary-container text-primary inline-flex items-center justify-center shrink-0">
+            {{ icon('content_cut', 'text-[20px]') }}
+          </span>
+          <span class="font-headline text-title-md text-on-surface">Espace salon</span>
+        </a>
+        <button type="button" aria-expanded="false" aria-controls="salon-nav" aria-label="Ouvrir le menu salon" class="lg:hidden inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded border border-outline-strong text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          {{ icon('menu', 'text-[22px]') }}
+        </button>
+      </div>
+
+      <!-- Nav desktop -->
+      <nav aria-label="Navigation espace salon" hx-boost="true" class="hidden lg:flex flex-col flex-1 justify-between p-gutter-md gap-gutter-md">
+        <ul class="flex flex-col gap-gutter-xs">
+          <li>
+            <a href="{{ url_for('salon.agenda') }}"{% if active_page == 'agenda' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>
+              {{ icon('calendar_today', 'text-[20px]') }}
+              <span>Agenda</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('salon.liste_attente') }}"{% if active_page == 'waitlist' %} aria-current="page" class="flex items-center justify-between gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center justify-between gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>
+              <span class="inline-flex items-center gap-gutter-sm">
+                {{ icon('hourglass_top', 'text-[20px]') }}
+                <span>Liste d&#39;attente</span>
+              </span>
+              <span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-primary text-on-primary text-label-sm tabular-nums">{{ waitlist_count }}</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('salon.clients') }}"{% if active_page == 'clients' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>
+              {{ icon('group', 'text-[20px]') }}
+              <span>Clients</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('salon.statistiques') }}"{% if active_page == 'statistiques' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>
+              {{ icon('bar_chart', 'text-[20px]') }}
+              <span>Statistiques</span>
+            </a>
+          </li>
+          <li>
+            <a href="{{ url_for('salon.parametres') }}"{% if active_page == 'parametres' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>
+              {{ icon('settings', 'text-[20px]') }}
+              <span>Paramètres</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="pt-gutter-md border-t border-outline">
+          <form action="{{ url_for('salon.deconnexion') }}" method="post" hx-boost="false">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="flex w-full items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-error font-label text-label-md hover:bg-error-container">
+              {{ icon('logout', 'text-[20px]') }}
+              <span>Déconnexion</span>
+            </button>
+          </form>
+        </div>
+      </nav>
+
+      <!-- Nav mobile repliable -->
+      <nav id="salon-nav" aria-label="Navigation mobile espace salon" hx-boost="true" hidden class="hidden lg:hidden border-t border-outline bg-surface px-gutter-md py-gutter-sm flex-col gap-gutter-xs">
+        <a href="{{ url_for('salon.agenda') }}"{% if active_page == 'agenda' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>{{ icon('calendar_today', 'text-[20px]') }}<span>Agenda</span></a>
+        <a href="{{ url_for('salon.liste_attente') }}"{% if active_page == 'waitlist' %} aria-current="page" class="flex items-center justify-between gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center justify-between gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}><span class="inline-flex items-center gap-gutter-sm">{{ icon('hourglass_top', 'text-[20px]') }}<span>Liste d&#39;attente</span></span><span class="inline-flex items-center justify-center min-w-6 h-6 px-gutter-xs rounded-full bg-primary text-on-primary text-label-sm tabular-nums">{{ waitlist_count }}</span></a>
+        <a href="{{ url_for('salon.clients') }}"{% if active_page == 'clients' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>{{ icon('group', 'text-[20px]') }}<span>Clients</span></a>
+        <a href="{{ url_for('salon.statistiques') }}"{% if active_page == 'statistiques' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>{{ icon('bar_chart', 'text-[20px]') }}<span>Statistiques</span></a>
+        <a href="{{ url_for('salon.parametres') }}"{% if active_page == 'parametres' %} aria-current="page" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded bg-primary-container text-on-primary-container font-label text-label-md"{% else %} class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-on-surface font-label text-label-md hover:bg-surface-container"{% endif %}>{{ icon('settings', 'text-[20px]') }}<span>Paramètres</span></a>
+        <form action="{{ url_for('salon.deconnexion') }}" method="post" hx-boost="false" class="pt-gutter-xs border-t border-outline mt-gutter-xs">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="flex w-full items-center gap-gutter-sm min-h-[44px] px-gutter-md rounded text-error font-label text-label-md hover:bg-error-container">{{ icon('logout', 'text-[20px]') }}<span>Déconnexion</span></button>
+        </form>
+      </nav>
+    </aside>
+
+    <!-- Contenu principal -->
+    {% block salon_main %}{% endblock %}
+  </div>
+</body>
+</html>

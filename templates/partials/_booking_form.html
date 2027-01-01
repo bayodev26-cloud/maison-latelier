@@ -1,0 +1,138 @@
+<form id="booking-form" action="{{ url_for('public.rdv_nouveau_submit') }}" method="post" hx-post="{{ url_for('public.rdv_nouveau_submit') }}" hx-target="#booking-form" hx-swap="outerHTML" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <input type="hidden" name="start_min" id="field-start-min" value="{{ start_min_value }}">
+
+  <!-- Colonne gauche : les 5 étapes -->
+  <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+    <!-- Étape 1 : Prestation -->
+    <fieldset class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+      <legend class="font-headline text-title-lg text-on-surface px-gutter-xs">1. Choisir une prestation</legend>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+        {% for s in services %}
+        <label class="cursor-pointer{% if loop.last and (services|length is odd) %} sm:col-span-2{% endif %}">
+          <input type="radio" name="service_id" value="{{ s.id }}" class="sr-only peer"{% if s.id == selected_service_id %} checked{% endif %} hx-get="{{ url_for('public.creneaux') }}" hx-target="#creneaux-grid" hx-swap="innerHTML" hx-include="#booking-form" hx-indicator="#slots-loading" data-label="{{ s.name }}" data-duration="{{ s.duration_min }}" data-price="{{ s.price_cents|euros }}">
+          <div class="p-gutter-md rounded-md border border-outline bg-surface peer-checked:border-2 peer-checked:border-primary peer-checked:bg-primary-container peer-focus-visible:ring-2 peer-focus-visible:ring-primary min-h-[44px] flex items-center justify-between gap-gutter-sm">
+            <div>
+              <p class="font-title text-title-md text-on-surface">{{ s.name }}</p>
+              <p class="text-body-sm text-on-surface-variant tabular-nums">{{ s.duration_min }} min</p>
+            </div>
+            <span class="font-title text-title-md text-primary tabular-nums">{{ s.price_cents|euros }}</span>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <!-- Étape 2 : Coiffeur -->
+    <fieldset class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+      <legend class="font-headline text-title-lg text-on-surface px-gutter-xs">2. Choisir un coiffeur</legend>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+        <label class="cursor-pointer">
+          <input type="radio" name="stylist_id" value="0" class="sr-only peer"{% if selected_stylist_id == 0 %} checked{% endif %} hx-get="{{ url_for('public.creneaux') }}" hx-target="#creneaux-grid" hx-swap="innerHTML" hx-include="#booking-form" hx-indicator="#slots-loading" data-label="Sans préférence">
+          <div class="min-h-[44px] p-gutter-sm rounded-md border border-outline text-center peer-checked:border-2 peer-checked:border-primary peer-checked:bg-primary-container font-label text-label-md text-on-surface flex items-center justify-center">Sans préférence</div>
+        </label>
+        {% for st in active_stylists %}
+        <label class="cursor-pointer">
+          <input type="radio" name="stylist_id" value="{{ st.id }}" class="sr-only peer"{% if st.id == selected_stylist_id %} checked{% endif %} hx-get="{{ url_for('public.creneaux') }}" hx-target="#creneaux-grid" hx-swap="innerHTML" hx-include="#booking-form" hx-indicator="#slots-loading" data-label="{{ st.name }}">
+          <div class="min-h-[44px] p-gutter-sm rounded-md border border-outline text-center peer-checked:border-2 peer-checked:border-primary peer-checked:bg-primary-container font-label text-label-md text-on-surface flex items-center justify-center">{{ st.name }}</div>
+        </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <!-- Étapes 3 & 4 : Date et grille de créneaux HTMX -->
+    <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">3. Choisir une date &amp; 4. Choisir un créneau</h2>
+
+      <label class="flex flex-col gap-gutter-xs max-w-xs">
+        <span data-design-text-token="label-md" class="text-label-md text-on-surface">Date souhaitée</span>
+        <input type="date" name="date" value="{{ selected_day.isoformat() }}" hx-get="{{ url_for('public.creneaux') }}" hx-target="#creneaux-grid" hx-swap="innerHTML" hx-include="#booking-form" hx-indicator="#slots-loading" class="min-h-[44px] rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+      </label>
+
+      <div id="slot-conflict-alert" role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error"{% if not conflict_error %} hidden{% endif %}>
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span data-design-text-token="body-md" class="text-body-md">{{ form_error if conflict_error and form_error else "Ce créneau vient d'être réservé ou n'est plus disponible. Choisissez-en un autre." }}</span>
+      </div>
+
+      {% if form_error and not conflict_error %}
+      <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span data-design-text-token="body-md" class="text-body-md">{{ form_error }}</span>
+      </div>
+      {% endif %}
+
+      <div id="slots-loading" class="flex items-center gap-gutter-sm p-gutter-md rounded-md bg-surface-container text-on-surface-variant htmx-indicator" aria-live="polite">
+        {{ icon('progress_activity', 'text-[20px] text-primary animate-spin') }}
+        <span class="text-body-md">Recherche des créneaux…</span>
+      </div>
+
+      <div id="creneaux-grid" class="flex flex-col gap-gutter-md">
+        {% include "partials/creneaux.html" %}
+      </div>
+    </section>
+
+    <!-- Étape 5 : Coordonnées -->
+    <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">5. Vos coordonnées</h2>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Nom complet <span class="text-error" aria-hidden="true">*</span></span>
+          <input type="text" name="client_name" required autocomplete="name" value="{{ form.client_name }}" placeholder="Ex. Votre prénom et nom" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+        </label>
+
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Téléphone <span class="text-error" aria-hidden="true">*</span></span>
+          <input type="tel" name="client_phone" required inputmode="tel" autocomplete="tel" value="{{ form.client_phone }}" placeholder="Ex. 06 00 00 00 00" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+        </label>
+      </div>
+
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+        <span data-design-text-token="label-md" class="text-label-md text-on-surface">Email <span class="text-on-surface-variant font-normal">(facultatif)</span></span>
+        <input type="email" name="client_email" inputmode="email" autocomplete="email" value="{{ form.client_email }}" placeholder="Ex. vous@exemple.fr" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+      </label>
+
+      <label class="flex items-center gap-gutter-sm min-h-[44px] pt-gutter-xs cursor-pointer">
+        <input type="checkbox" name="consent" value="1" required class="w-5 h-5 rounded border-outline-strong text-primary focus:ring-2 focus:ring-primary shrink-0">
+        <span data-design-text-token="body-md" class="text-body-md text-on-surface">J&#39;accepte que mes informations soient utilisées uniquement pour la gestion de mon rendez-vous.</span>
+      </label>
+    </section>
+  </div>
+
+  <!-- Colonne droite : Récapitulatif -->
+  <aside class="lg:col-span-4 bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md lg:sticky lg:top-24">
+    <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Récapitulatif</h2>
+    <dl class="flex flex-col gap-gutter-sm text-body-md">
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-outline">
+        <dt class="text-on-surface-variant">Prestation</dt>
+        <dd class="font-medium text-on-surface" data-summary-service>{{ selected_service.name if selected_service else '' }}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-outline">
+        <dt class="text-on-surface-variant">Durée</dt>
+        <dd class="font-medium text-on-surface tabular-nums" data-summary-duration>{{ selected_service.duration_min if selected_service else '' }} min</dd>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-outline">
+        <dt class="text-on-surface-variant">Coiffeur</dt>
+        <dd class="font-medium text-on-surface" data-summary-stylist>{{ selected_stylist.name if selected_stylist else 'Sans préférence' }}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-outline">
+        <dt class="text-on-surface-variant">Date</dt>
+        <dd class="font-medium text-on-surface tabular-nums" data-summary-date>{{ selected_day|date_fr_cap }}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm pb-gutter-xs border-b border-outline">
+        <dt class="text-on-surface-variant">Heure</dt>
+        <dd class="font-medium text-on-surface tabular-nums" data-summary-time>{{ start_min_value|hhmm if start_min_value else 'À choisir' }}</dd>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
+        <dt class="font-title text-title-md text-on-surface">Tarif estimé</dt>
+        <dd class="font-title text-title-lg text-primary tabular-nums" data-summary-price>{{ selected_service.price_cents|euros if selected_service else '' }}</dd>
+      </div>
+    </dl>
+
+    <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] w-full px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label transition-colors duration-state-change ease-state-change hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <span data-design-text-token="label-lg">Confirmer le rendez-vous</span>
+    </button>
+    <p class="text-body-sm text-on-surface-variant text-center text-balance">Règlement sur place au salon, aucun prépaiement requis.</p>
+  </aside>
+</form>

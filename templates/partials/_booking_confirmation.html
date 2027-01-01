@@ -1,0 +1,28 @@
+<section id="booking-confirmation" role="status" class="bg-success-container border border-sage rounded-md p-gutter-lg flex flex-col gap-gutter-md"{% if not confirmation %} hidden{% endif %}{% if hx_oob %} hx-swap-oob="outerHTML"{% endif %}{% if confirmation %} data-appointment-code="{{ confirmation.code }}"{% endif %}>
+  {% if confirmation %}
+  <div class="flex items-start gap-gutter-sm">
+    {{ icon('check_circle', 'text-[24px] text-success shrink-0') }}
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-success-container">Rendez-vous confirmé</h2>
+      <p data-design-text-token="body-md" class="text-body-md text-on-success-container">Votre rendez-vous du {{ confirmation.date|date_fr }} à {{ confirmation.start_min|hhmm }} avec {{ confirmation_stylist.name if confirmation_stylist else 'notre équipe' }} est confirmé.</p>
+    </div>
+  </div>
+  <div class="bg-surface rounded-md border border-sage p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+    <div>
+      <p data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant">Votre code de gestion (à conserver)</p>
+      <p data-design-text-token="code-lg" class="font-code text-code-lg text-on-surface tracking-widest">{{ confirmation.code }}</p>
+    </div>
+    <a href="{{ url_for('public.rdv_detail', code=confirmation.code) }}" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <span>Voir mon rendez-vous</span>
+    </a>
+  </div>
+  {% else %}
+  <div class="flex items-start gap-gutter-sm">
+    {{ icon('check_circle', 'text-[24px] text-success shrink-0') }}
+    <div class="flex flex-col gap-gutter-xs">
+      <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-success-container">Rendez-vous confirmé</h2>
+      <p data-design-text-token="body-md" class="text-body-md text-on-success-container">Votre demande a bien été enregistrée.</p>
+    </div>
+  </div>
+  {% endif %}
+</section>

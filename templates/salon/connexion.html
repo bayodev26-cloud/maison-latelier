@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>Connexion — Espace salon — Maison L'Atelier</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="{{ url_for('static', filename='js/htmx.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center p-gutter-md">
+    <div class="w-full max-w-md flex flex-col gap-gutter-lg">
+
+      <div class="flex flex-col items-center text-center gap-gutter-sm">
+        <span class="w-12 h-12 rounded-full bg-primary-container text-primary inline-flex items-center justify-center">
+          {{ icon('content_cut', 'text-[24px]') }}
+        </span>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Espace salon</h1>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Accès réservé à l&#39;équipe de Maison L&#39;Atelier</p>
+      </div>
+
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <form action="{{ url_for('salon.connexion') }}" method="post" hx-post="{{ url_for('salon.connexion') }}" hx-target="#login-error" hx-swap="outerHTML" class="flex flex-col gap-gutter-md">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Mot de passe</span>
+            <input id="salon-password" type="password" name="password" required autocomplete="current-password" placeholder="Saisissez le mot de passe du salon" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+          </label>
+
+          {% include "partials/_login_error.html" %}
+
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] w-full px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Se connecter</button>
+        </form>
+      </section>
+
+      <a href="{{ url_for('public.index') }}" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] text-label-md text-on-surface-variant hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">
+        {{ icon('arrow_back', 'text-[18px]') }}
+        <span>Retour vers le site client</span>
+      </a>
+
+    </div>
+  </main>
+</body>
+</html>

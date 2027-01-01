@@ -1,0 +1,6 @@
+{% if appointment is defined and appointment %}
+<article class="bg-surface rounded-md border border-outline p-gutter-md flex flex-col gap-gutter-xs">
+  <p class="font-medium text-on-surface">{{ appointment.client_name }}</p>
+  <p class="text-body-sm text-on-surface-variant tabular-nums">{{ appointment.date|date_fr_cap }} • {{ appointment.start_min|hhmm }}</p>
+</article>
+{% endif %}

@@ -1,0 +1,272 @@
+/* Entrée Tailwind CSS v4 — thème transposé du tailwind.config Stitch
+   (Maison L'Atelier), compilé localement par scripts/build_css.mjs.
+   Polices : noms Stitch conservés en tête, repli système local sans CDN. */
+@import "tailwindcss";
+
+@theme {
+  --color-terracotta: #B86B45;
+  --color-sage: #7A8B7A;
+  --color-primary: #9A502C;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #FFEDE6;
+  --color-on-primary-container: #561F01;
+  --color-secondary: #526253;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #E3F6E2;
+  --color-on-secondary-container: #253427;
+  --color-background: #FAF7F2;
+  --color-on-background: #1F2421;
+  --color-surface: #FFFFFF;
+  --color-on-surface: #1F2421;
+  --color-surface-container-low: #FEFCFA;
+  --color-surface-container: #F3F0EB;
+  --color-surface-container-high: #E5E2DD;
+  --color-on-surface-variant: #5F5E5B;
+  --color-outline: #E5E2DD;
+  --color-outline-strong: #ADABA7;
+  --color-success: #3B4B3C;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #E3F6E2;
+  --color-on-success-container: #101F13;
+  --color-warning: #8C4F00;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFF3DC;
+  --color-on-warning-container: #3D2200;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFEDEA;
+  --color-on-error-container: #690005;
+
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 16px;
+
+  --font-display: "Mona Sans", system-ui, sans-serif;
+  --font-headline: "Mona Sans", system-ui, sans-serif;
+  --font-title: "Commissioner", system-ui, sans-serif;
+  --font-body: "Commissioner", system-ui, sans-serif;
+  --font-label: "Commissioner", system-ui, sans-serif;
+  --font-code: "Source Code Pro", ui-monospace, monospace;
+
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 48px;
+  --text-display-lg--letter-spacing: -0.5px;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 34px;
+  --text-display-lg-mobile--letter-spacing: -0.25px;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 36px;
+  --text-headline-lg--letter-spacing: -0.25px;
+  --text-headline-lg--font-weight: 600;
+  --text-headline-md: 22px;
+  --text-headline-md--line-height: 28px;
+  --text-headline-md--letter-spacing: 0px;
+  --text-headline-md--font-weight: 600;
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 24px;
+  --text-title-lg--letter-spacing: 0px;
+  --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 22px;
+  --text-title-md--letter-spacing: 0px;
+  --text-title-md--font-weight: 600;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-lg--letter-spacing: 0px;
+  --text-body-lg--font-weight: 400;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0.1px;
+  --text-body-sm--font-weight: 400;
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--letter-spacing: 0.1px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0.2px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.2px;
+  --text-label-sm--font-weight: 500;
+  --text-code-lg: 20px;
+  --text-code-lg--line-height: 28px;
+  --text-code-lg--letter-spacing: 2px;
+  --text-code-lg--font-weight: 700;
+  --text-code-md: 14px;
+  --text-code-md--line-height: 20px;
+  --text-code-md--letter-spacing: 1px;
+  --text-code-md--font-weight: 600;
+
+  --transition-duration-state-change: 120ms;
+  --transition-duration-surface-enter: 200ms;
+  --transition-duration-surface-exit: 150ms;
+  --transition-delay-state-change: 0ms;
+  --transition-delay-surface-enter: 0ms;
+  --transition-delay-surface-exit: 0ms;
+  --ease-state-change: ease-out;
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-exit: cubic-bezier(0.3, 0, 1, 1);
+}
+
+/* Règles hors @layer : le mot-clé !important de Tailwind v4 ou l'ordre des couches
+   ne doit jamais masquer [hidden] (le design Stitch compte dessus). */
+[hidden] {
+  display: none !important;
+}
+
+/* Indicateurs HTMX (mêmes règles que le style intégré de htmx 2.0.11, explicites
+   ici pour être indépendants de l'insertion dynamique dans <head>). */
+.htmx-indicator {
+  opacity: 0;
+  visibility: hidden;
+}
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 200ms ease-in;
+}
+
+/* Couleur d'accentuation native sans toucher aux radios `sr-only`. */
+input[type="checkbox"] {
+  accent-color: var(--color-primary);
+}
+input[type="radio"]:not(.sr-only) {
+  accent-color: var(--color-primary);
+}
+
+/* Boîte de dialogue native (<dialog>) : dans @layer base pour ne JAMAIS écraser
+   les utilitaires Tailwind (.bg-surface, .p-gutter-lg, .border…), qui doivent gagner.
+   C'était la cause de la fenêtre « Reporter » transparente. */
+@layer base {
+  dialog {
+    color: inherit;
+    max-width: min(560px, calc(100vw - 2rem));
+    width: calc(100vw - 2rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+  }
+  dialog::backdrop {
+    background-color: rgba(31, 36, 33, 0.5);
+    backdrop-filter: blur(2px);
+  }
+
+  /* Curseur main et transitions : les boutons se sentent cliquables. */
+  button,
+  [type="button"],
+  [type="submit"],
+  [type="reset"],
+  select,
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [type="button"]:disabled,
+  [type="submit"]:disabled {
+    cursor: not-allowed;
+  }
+  button,
+  a,
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]) {
+    transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+    transition-duration: 120ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Retour tactile au clic / ouverture douce (désactivé si l'utilisateur réduit les animations). */
+@media (prefers-reduced-motion: no-preference) {
+  button:active:not(:disabled),
+  [type="submit"]:active:not(:disabled),
+  a:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  label:has(input[type="radio"]):active {
+    transform: scale(0.99);
+  }
+  dialog[open] {
+    animation: dialog-in 160ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 160ms ease-out;
+  }
+  main {
+    animation: content-in 140ms ease-out;
+  }
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes content-in {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+
+/* Retour immédiat pendant une requête HTMX (bloque les doubles clics sans désactiver les champs). */
+form.htmx-request {
+  opacity: 0.68;
+  pointer-events: none;
+  cursor: progress;
+}
+button.htmx-request,
+a.htmx-request {
+  opacity: 0.68;
+  pointer-events: none;
+  cursor: progress;
+}
+
+/* Mise en évidence temporaire d'une confirmation ou d'une erreur (JS). */
+.reveal-highlight {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+  transition: outline-color 300ms ease-out;
+}
+
+/* Région live discrète (feedback accessible sans déplacer le focus). */
+.sr-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect de la préférence de réduction de mouvement (Modern Web Guidance : motion). */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

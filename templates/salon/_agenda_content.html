@@ -1,0 +1,178 @@
+<div id="agenda-content" class="flex flex-col gap-gutter-lg">
+
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Agenda du salon</h1>
+          <p class="text-body-md text-on-surface-variant">{{ day|date_fr_cap }} • {{ confirmed_count }} rendez-vous confirmé{{ '' if confirmed_count == 1 else 's' }}</p>
+        </div>
+
+        <button type="button" data-toggle-target="#blocage-panel" aria-controls="blocage-panel" aria-expanded="false" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary self-start sm:self-auto">
+          {{ icon('block', 'text-[20px]') }}
+          <span>Ajouter un blocage</span>
+        </button>
+      </header>
+
+      <!-- Sélecteur de date et filtre coiffeur -->
+      <section class="bg-surface rounded-md border border-outline p-gutter-md flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+        <div class="flex flex-wrap items-center gap-gutter-xs">
+          {% set prev_url = url_for('salon.agenda', date=prev_day.isoformat(), stylist_id=filter_sid) if filter_sid else url_for('salon.agenda', date=prev_day.isoformat()) %}
+          <a href="{{ prev_url }}" hx-get="{{ prev_url }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" hx-push-url="true" aria-label="Jour précédent" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded border border-outline-strong bg-surface text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {{ icon('chevron_left', 'text-[20px]') }}
+          </a>
+          <form action="{{ url_for('salon.agenda') }}" method="get" hx-get="{{ url_for('salon.agenda') }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" hx-push-url="true" class="inline-flex items-center gap-gutter-xs">
+            {% if filter_sid %}<input type="hidden" name="stylist_id" value="{{ filter_sid }}">{% endif %}
+            <input type="date" name="date" value="{{ day.isoformat() }}" aria-label="Choisir une date" class="min-h-[44px] rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-xs text-body-md tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+            <button type="submit" class="min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Afficher</button>
+          </form>
+          {% set next_url = url_for('salon.agenda', date=next_day.isoformat(), stylist_id=filter_sid) if filter_sid else url_for('salon.agenda', date=next_day.isoformat()) %}
+          <a href="{{ next_url }}" hx-get="{{ next_url }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" hx-push-url="true" aria-label="Jour suivant" class="inline-flex items-center justify-center min-w-[44px] min-h-[44px] rounded border border-outline-strong bg-surface text-on-surface hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            {{ icon('chevron_right', 'text-[20px]') }}
+          </a>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-xs" aria-label="Filtrer par coiffeur">
+          {% set all_url = url_for('salon.agenda', date=day.isoformat()) %}
+          <a href="{{ all_url }}" hx-get="{{ all_url }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" hx-push-url="true" aria-pressed="{{ 'true' if not filter_sid else 'false' }}" class="inline-flex items-center min-h-[44px] px-gutter-md rounded {% if not filter_sid %}bg-primary text-on-primary{% else %}bg-surface-container text-on-surface hover:bg-surface-container-high{% endif %} text-label-md">Tous</a>
+          {% for st in stylists %}
+          {% set st_url = url_for('salon.agenda', date=day.isoformat(), stylist_id=st.id) %}
+          <a href="{{ st_url }}" hx-get="{{ st_url }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" hx-push-url="true" aria-pressed="{{ 'true' if filter_sid == st.id else 'false' }}" class="inline-flex items-center min-h-[44px] px-gutter-md rounded {% if filter_sid == st.id %}bg-primary text-on-primary{% else %}bg-surface-container text-on-surface hover:bg-surface-container-high{% endif %} text-label-md">{{ st.name }}</a>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Formulaire Ajouter un blocage -->
+      <section id="blocage-panel" hidden class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-on-surface">Nouveau blocage horaire</h2>
+        <form action="{{ url_for('salon.add_block') }}" method="post" hx-post="{{ url_for('salon.add_block') }}" hx-target="#agenda-content" hx-swap="outerHTML" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-md items-end">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Date</span>
+            <input type="date" name="date" value="{{ day.isoformat() }}" required class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Début</span>
+            <input type="time" name="start_min" value="15:00" required aria-label="Début du blocage" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Fin</span>
+            <input type="time" name="end_min" value="16:00" required aria-label="Fin du blocage" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums">
+          </label>
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Coiffeur</span>
+            <select name="stylist_id" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md">
+              <option value="0">Tout le salon</option>
+              {% for st in active_stylists %}
+              <option value="{{ st.id }}">{{ st.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="flex flex-col gap-gutter-xs sm:col-span-2 lg:col-span-3">
+            <span class="text-label-md text-on-surface">Motif</span>
+            <input type="text" name="reason" value="" required placeholder="Motif du blocage" autocomplete="off" class="min-h-[44px] rounded border border-outline-strong px-gutter-md text-body-md">
+          </label>
+          <div class="flex items-center gap-gutter-sm sm:col-span-2">
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Enregistrer le blocage</button>
+            <button type="button" data-toggle-target="#blocage-panel" class="min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Fermer</button>
+          </div>
+        </form>
+      </section>
+
+      {% if page_error %}
+      <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span class="text-body-md">{{ page_error }}</span>
+      </div>
+      {% endif %}
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <section class="lg:col-span-8 flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">Rendez-vous du jour</h2>
+
+          <div class="flex flex-col gap-gutter-sm">
+            {% for a in appointments %}
+            <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-status="{{ a.status }}" class="{{ 'bg-surface rounded-md border border-outline p-gutter-md shadow-[0_2px_8px_rgba(31,36,33,0.05)]' if a.active else 'bg-surface-container-low rounded-md border border-outline p-gutter-md' }} flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-code text-code-md {{ 'text-primary' if a.active else 'text-on-surface-variant line-through' }} tabular-nums">{{ a.start_min|hhmm }} – {{ a.end_min|hhmm }}</span>
+                  <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full {{ 'bg-success-container text-on-success-container' if a.active else 'bg-error-container text-on-error-container' }} text-label-sm">{{ 'Confirmé' if a.active else 'Annulé' }}</span>
+                </div>
+                <h3 class="font-headline text-title-md text-on-surface">{{ a.client_name }}</h3>
+                <p class="text-body-sm text-on-surface-variant">{{ services_map[a.service_id].name if a.service_id in services_map else 'Prestation' }} • Avec {{ stylists_map[a.stylist_id].name if a.stylist_id in stylists_map else 'Sans préférence' }}</p>
+              </div>
+              {% if a.active %}
+              <div class="flex items-center gap-gutter-xs">
+                <button type="button" data-open-dialog="report-{{ a.code }}" class="min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Reporter</button>
+                <form action="{{ url_for('salon.cancel_rdv', code=a.code) }}" method="post" hx-post="{{ url_for('salon.cancel_rdv', code=a.code) }}" hx-target="#agenda-content" hx-swap="outerHTML" class="inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button type="submit" class="min-h-[44px] px-gutter-md rounded bg-error-container text-on-error-container text-label-md hover:bg-error hover:text-on-error">Annuler</button>
+                </form>
+              </div>
+              {% else %}
+              <span class="text-body-sm text-on-surface-variant">Créneau libéré</span>
+              {% endif %}
+            </article>
+            {% endfor %}
+            {% if not appointments %}
+            <p class="p-gutter-md rounded-md bg-surface-container text-on-surface-variant text-body-md">Aucun rendez-vous ce jour.</p>
+            {% endif %}
+          </div>
+        </section>
+
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">Blocages du jour</h2>
+          <div class="bg-surface rounded-md border border-outline p-gutter-md flex flex-col gap-gutter-sm">
+            {% for b in blocks %}
+            <div class="flex items-start justify-between gap-gutter-sm{% if not loop.last %} pb-gutter-sm border-b border-outline{% endif %}">
+              <div>
+                <p class="font-code text-code-md text-on-surface tabular-nums">{{ b.start_min|hhmm }} – {{ b.end_min|hhmm }}</p>
+                <p class="text-body-md text-on-surface font-medium">{{ b.reason }}</p>
+                <p class="text-body-sm text-on-surface-variant">{{ stylists_map[b.stylist_id].name if b.stylist_id and b.stylist_id in stylists_map else 'Tout le salon' }}</p>
+              </div>
+              <form action="{{ url_for('salon.delete_block', block_id=b.id) }}" method="post" hx-post="{{ url_for('salon.delete_block', block_id=b.id) }}" hx-target="#agenda-content" hx-swap="outerHTML" class="inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" aria-label="Supprimer le blocage {{ b.reason }}" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded text-error hover:bg-error-container">{{ icon('delete', 'text-[20px]') }}</button>
+              </form>
+            </div>
+            {% endfor %}
+            {% if not blocks %}
+            <p class="text-body-sm text-on-surface-variant">Aucun blocage pour cette journée.</p>
+            {% endif %}
+          </div>
+        </aside>
+      </div>
+
+      {% for a in appointments %}
+      <dialog id="report-{{ a.code }}" closedby="any" aria-labelledby="report-title-{{ a.code }}" class="rounded-md border border-outline bg-surface p-gutter-lg text-on-surface shadow-[0_12px_32px_rgba(31,36,33,0.2)]">
+        <div class="flex items-center justify-between gap-gutter-sm mb-gutter-md">
+          <h2 id="report-title-{{ a.code }}" class="font-headline text-title-lg text-on-surface">Reporter le rendez-vous</h2>
+          <button type="button" data-close-dialog="report-{{ a.code }}" aria-label="Fermer" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded bg-surface text-on-surface hover:bg-surface-container">{{ icon('close', 'text-[20px]') }}</button>
+        </div>
+        <p class="text-body-md text-on-surface-variant mb-gutter-md">{{ a.client_name }} • {{ a.start_min|hhmm }} – {{ a.end_min|hhmm }}</p>
+        <div id="report-error-{{ a.code }}" role="alert" hidden class="mb-gutter-md p-gutter-md rounded-md bg-error-container text-on-error-container border border-error text-body-md"></div>
+        <form action="{{ url_for('salon.report_rdv', code=a.code) }}" method="post" hx-post="{{ url_for('salon.report_rdv', code=a.code) }}" hx-target="#agenda-content" hx-swap="outerHTML transition:true" data-report-form="{{ a.code }}" class="flex flex-col gap-gutter-md">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="start_min" id="report-start-min-{{ a.code }}" value="{{ a.start_min }}">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Nouvelle date</span>
+            <input type="date" name="date" value="{{ a.date.isoformat() }}" required autocomplete="off" hx-get="{{ url_for('public.creneaux') }}" hx-trigger="change" hx-target="#report-slots-{{ a.code }}" hx-swap="innerHTML" hx-indicator="#report-slots-loading-{{ a.code }}" hx-vals='{{ {"service_id": a.service_id, "stylist_id": a.stylist_id, "slot_target": "#report-start-min-" ~ a.code}|tojson }}' class="min-h-[44px] rounded border border-outline-strong bg-surface text-on-surface px-gutter-sm text-body-md tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+          </label>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Nouveau créneau</span>
+            <div id="report-slots-loading-{{ a.code }}" class="htmx-indicator flex items-center gap-gutter-xs text-body-sm text-on-surface-variant" aria-live="polite">
+              {{ icon('progress_activity', 'text-[18px] text-primary animate-spin') }}
+              <span>Chargement des créneaux…</span>
+            </div>
+            <div id="report-slots-{{ a.code }}" data-slot-input="#report-start-min-{{ a.code }}">
+              {% with slots = report_choices[a.code], selected_start = a.start_min, slot_target = '#report-start-min-' ~ a.code %}
+                {% include 'partials/creneaux.html' %}
+              {% endwith %}
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Enregistrer le report</button>
+            <button type="button" data-close-dialog="report-{{ a.code }}" class="min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Fermer</button>
+          </div>
+        </form>
+      </dialog>
+      {% endfor %}
+</div>

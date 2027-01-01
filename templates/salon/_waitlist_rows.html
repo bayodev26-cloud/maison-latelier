@@ -1,0 +1,32 @@
+<tbody id="waitlist-rows">
+  {% for e in entries %}
+  <tr class="border-b border-outline last:border-b-0">
+    <td class="px-gutter-md py-gutter-sm font-medium text-on-surface">{{ e.client_name }}</td>
+    <td class="px-gutter-md py-gutter-sm text-on-surface-variant">{{ e.client_phone }}</td>
+    <td class="px-gutter-md py-gutter-sm text-on-surface-variant">{{ services_map[e.service_id].name if e.service_id in services_map else '—' }}</td>
+    <td class="px-gutter-md py-gutter-sm text-on-surface-variant">{{ stylists_map[e.stylist_id].name if e.stylist_id and e.stylist_id in stylists_map else 'Sans préférence' }}</td>
+    <td class="px-gutter-md py-gutter-sm text-on-surface-variant tabular-nums">{{ e.date|date_fr if e.date else 'Indifférente' }}</td>
+    <td class="px-gutter-md py-gutter-sm">
+      <span data-status="{{ e.status }}" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-container text-label-sm text-on-surface">{{ {'waiting':'En attente','cancelled':'Annulé','converted':'Converti','offered':'Proposé'}.get(e.status, e.status) }}</span>
+    </td>
+    <td class="px-gutter-md py-gutter-sm">
+      <div class="flex flex-wrap items-center gap-gutter-xs">
+        {% if e.status == 'waiting' %}
+        <a href="{{ url_for('salon.liste_attente', convertir=e.code, statut=statut) }}" data-convert-url="{{ url_for('salon.convertir_waitlist', code=e.code) }}" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary text-label-md hover:bg-on-primary-container">Convertir</a>
+        <form action="{{ url_for('salon.annuler_waitlist', code=e.code) }}" method="post" hx-post="{{ url_for('salon.annuler_waitlist', code=e.code) }}" hx-target="#waitlist-rows" hx-swap="outerHTML" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="min-h-[44px] px-gutter-md rounded bg-error-container text-on-error-container text-label-md hover:bg-error hover:text-on-error">Annuler</button>
+        </form>
+        {% else %}
+        <span class="text-body-sm text-on-surface-variant">—</span>
+        {% endif %}
+      </div>
+    </td>
+  </tr>
+  {% endfor %}
+  {% if not entries %}
+  <tr>
+    <td colspan="7" class="px-gutter-md py-gutter-lg text-body-md text-on-surface-variant">Aucune inscription pour ce filtre.</td>
+  </tr>
+  {% endif %}
+</tbody>

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Prendre rendez-vous — Maison L'Atelier{% endblock %}
+{% block main_class %} flex-1 max-w-[1040px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}
+{% block content %}
+      <!-- Titre et barre de progression en 5 étapes -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Prendre rendez-vous</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Choisissez votre prestation, votre coiffeur et votre horaire en quelques instants.</p>
+          </div>
+        </div>
+
+        <ol aria-label="Étapes de réservation" class="grid grid-cols-2 sm:grid-cols-5 gap-gutter-xs bg-surface p-gutter-sm rounded-md border border-outline">
+          <li class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">1</span>
+            <span data-design-text-token="label-sm" class="text-label-sm font-medium">Prestation</span>
+          </li>
+          <li class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">2</span>
+            <span data-design-text-token="label-sm" class="text-label-sm font-medium">Coiffeur</span>
+          </li>
+          <li class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary-container text-on-primary-container">
+            <span class="w-6 h-6 rounded-full bg-primary text-on-primary text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">3</span>
+            <span data-design-text-token="label-sm" class="text-label-sm font-medium">Date</span>
+          </li>
+          <li class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-primary text-on-primary">
+            <span class="w-6 h-6 rounded-full bg-surface text-primary text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">4</span>
+            <span data-design-text-token="label-sm" class="text-label-sm font-medium">Créneau</span>
+          </li>
+          <li class="flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-surface-container text-on-surface-variant">
+            <span class="w-6 h-6 rounded-full bg-surface border border-outline-strong text-label-sm inline-flex items-center justify-center shrink-0 tabular-nums">5</span>
+            <span data-design-text-token="label-sm" class="text-label-sm font-medium">Coordonnées</span>
+          </li>
+        </ol>
+      </div>
+
+      {% include "partials/_booking_confirmation.html" %}
+
+      {% include "partials/_booking_form.html" %}
+{% endblock %}

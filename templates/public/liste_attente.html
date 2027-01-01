@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Liste d'attente — Maison L'Atelier{% endblock %}
+{% block main_class %} flex-1 max-w-[680px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}
+{% block content %}
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Rejoindre la liste d&#39;attente</h1>
+        <p data-design-text-token="body-lg" class="text-body-lg text-on-surface-variant">
+          Si aucun créneau ne vous convient, inscrivez-vous : le salon vous proposera une place dès qu&#39;un créneau se libère.
+        </p>
+      </div>
+
+      {% include "partials/_waitlist_confirmation.html" %}
+
+      <form action="{{ url_for('public.liste_attente_submit') }}" method="post" hx-post="{{ url_for('public.liste_attente_submit') }}" hx-target="#waitlist-confirmation" hx-swap="outerHTML" class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Prestation souhaitée <span class="text-error" aria-hidden="true">*</span></span>
+          <select name="service_id" required class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+            {% for s in services %}
+            <option value="{{ s.id }}"{% if form.service_id|string == s.id|string %} selected{% endif %}>{{ s.name }} ({{ s.duration_min }} min — {{ s.price_cents|euros }})</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Coiffeur souhaité <span class="text-on-surface-variant font-normal">(facultatif)</span></span>
+          <select name="stylist_id" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+            <option value="0"{% if (form.stylist_id|string) in ('0', '', 'None') %} selected{% endif %}>Sans préférence</option>
+            {% for st in active_stylists %}
+            <option value="{{ st.id }}"{% if form.stylist_id|string == st.id|string %} selected{% endif %}>{{ st.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Date souhaitée <span class="text-on-surface-variant font-normal">(facultatif)</span></span>
+          <input type="date" name="date" value="{{ form.date }}" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+        </label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Nom complet <span class="text-error" aria-hidden="true">*</span></span>
+            <input type="text" name="client_name" required autocomplete="name" value="{{ form.client_name }}" placeholder="Ex. Votre prénom et nom" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="text-label-md text-on-surface">Téléphone <span class="text-error" aria-hidden="true">*</span></span>
+            <input type="tel" name="client_phone" required inputmode="tel" autocomplete="tel" value="{{ form.client_phone }}" placeholder="Ex. 06 00 00 00 00" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+          </label>
+        </div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-md" class="text-label-md text-on-surface">Email <span class="text-on-surface-variant font-normal">(facultatif)</span></span>
+          <input type="email" name="client_email" inputmode="email" autocomplete="email" value="{{ form.client_email }}" placeholder="Ex. vous@exemple.fr" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm text-body-lg focus:border-primary focus:ring-2 focus:ring-primary">
+        </label>
+
+        {% if form_error %}
+        <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+          {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+          <span class="text-body-md">{{ form_error }}</span>
+        </div>
+        {% endif %}
+
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center min-h-[44px] w-full px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">M&#39;inscrire sur la liste d&#39;attente</button>
+      </form>
+
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-title-lg text-on-surface">Suivre une inscription</h2>
+          <p class="text-body-md text-on-surface-variant">Entrez votre code d&#39;inscription pour consulter son statut.</p>
+        </div>
+        <form action="{{ url_for('public.liste_attente') }}" method="get" class="flex flex-col gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Code d&#39;inscription</span>
+            <input type="text" name="code" value="{{ search_code or '' }}" placeholder="Ex. AB12CD34EF" required autocomplete="off" class="min-h-[44px] w-full rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm font-code text-code-md uppercase placeholder:text-on-surface-variant placeholder:font-body placeholder:normal-case focus:border-primary focus:ring-2 focus:ring-primary">
+          </label>
+          <div id="waitlist-search-error" role="alert" class="text-body-md text-error"{% if not waitlist_search_error %} hidden{% endif %}>Aucune inscription trouvée pour ce code.</div>
+          <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-surface text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Rechercher</button>
+        </form>
+      </section>
+{% endblock %}

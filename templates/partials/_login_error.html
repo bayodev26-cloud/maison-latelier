@@ -1,0 +1,4 @@
+<div id="login-error" role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error"{% if not login_error %} hidden{% endif %}>
+  {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+  <span data-design-text-token="body-md" class="text-body-md">{{ login_error or 'Mot de passe invalide.' }}</span>
+</div>

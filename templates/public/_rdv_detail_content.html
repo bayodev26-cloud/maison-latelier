@@ -1,0 +1,116 @@
+<div id="rdv-detail-root" class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+    <div>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Détail du rendez-vous {{ appointment.code }}</h1>
+      <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant">Consultez, reportez ou annulez votre venue à tout moment.</p>
+    </div>
+    <span id="rdv-status-badge" data-status="{{ 'confirmed' if appointment.active else 'cancelled' }}" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full {{ 'bg-success-container text-on-success-container' if appointment.active else 'bg-error-container text-on-error-container' }} self-start">
+      <span class="w-2 h-2 rounded-full {{ 'bg-success' if appointment.active else 'bg-error' }}" aria-hidden="true"></span>
+      <span data-design-text-token="label-sm" class="text-label-sm font-semibold">{{ 'Confirmé' if appointment.active else 'Annulé' }}</span>
+    </span>
+  </div>
+
+  <section data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="bg-surface-container rounded-md border border-outline p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+    <div class="flex items-start gap-gutter-sm">
+      {{ icon('info', 'text-[20px] text-primary shrink-0 mt-0.5') }}
+      <div>
+        <p data-design-text-token="body-md" class="text-body-md text-on-surface text-balance">Conservez votre code : il vous permet de reporter ou d&#39;annuler votre rendez-vous.</p>
+        <p data-design-text-token="code-lg" class="font-code text-code-lg text-on-surface mt-gutter-xs">{{ appointment.code }}</p>
+      </div>
+    </div>
+    <button type="button" data-copy-code="{{ appointment.code }}" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded bg-surface text-on-surface border border-outline-strong text-label-md hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+      {{ icon('content_copy', 'text-[18px]') }}
+      <span id="copy-label">Copier le code</span>
+    </button>
+  </section>
+
+  <div id="cancelled-banner" role="status" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error"{% if appointment.active %} hidden{% endif %}>
+    {{ icon('cancel', 'text-[20px] text-error shrink-0 mt-0.5') }}
+    <span class="text-body-md font-medium">Rendez-vous annulé. Le créneau a été libéré pour les autres clients.</span>
+  </div>
+
+  <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+    <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Récapitulatif de la réservation</h2>
+
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md text-body-md">
+      <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+        <dt class="text-label-sm text-on-surface-variant">Prestation</dt>
+        <dd class="font-title text-title-md text-on-surface">{{ service.name }}</dd>
+      </div>
+      <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+        <dt class="text-label-sm text-on-surface-variant">Coiffeur</dt>
+        <dd class="font-title text-title-md text-on-surface">{{ stylist.name if stylist else 'Sans préférence' }}</dd>
+      </div>
+      <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+        <dt class="text-label-sm text-on-surface-variant">Date et heure</dt>
+        <dd class="font-title text-title-md text-on-surface tabular-nums">{{ appointment.date|date_fr_cap }} à {{ appointment.start_min|hhmm }}</dd>
+      </div>
+      <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+        <dt class="text-label-sm text-on-surface-variant">Durée et tarif</dt>
+        <dd class="font-title text-title-md text-primary tabular-nums">{{ appointment.duration_min }} min • {{ service.price_cents|euros }}</dd>
+      </div>
+      <div class="sm:col-span-2 p-gutter-sm rounded bg-surface-container-low border border-outline">
+        <dt class="text-label-sm text-on-surface-variant">Coordonnées client</dt>
+        <dd class="text-body-md text-on-surface mt-gutter-xs">{{ appointment.client_name }} • <span class="tabular-nums">{{ appointment.client_phone }}</span>{% if appointment.client_email %} • {{ appointment.client_email }}{% endif %}</dd>
+      </div>
+    </dl>
+
+    <footer class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-gutter-sm pt-gutter-sm border-t border-outline">
+      <button id="btn-reschedule" type="button" data-toggle-target="#reschedule-panel" aria-controls="reschedule-panel" aria-expanded="{{ 'true' if reschedule_open else 'false' }}" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 disabled:cursor-not-allowed"{% if not appointment.active %} disabled{% endif %}>
+        {{ icon('event_repeat', 'text-[20px]') }}
+        <span>Reporter</span>
+      </button>
+
+      <button id="btn-cancel-open" type="button" data-toggle-target="#cancel-confirm-panel" aria-controls="cancel-confirm-panel" aria-expanded="false" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-lg rounded bg-error-container text-on-error-container border border-error font-label text-label-lg hover:bg-error hover:text-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error disabled:opacity-50 disabled:cursor-not-allowed"{% if not appointment.active %} disabled{% endif %}>
+        {{ icon('close', 'text-[20px]') }}
+        <span>Annuler le rendez-vous</span>
+      </button>
+    </footer>
+  </article>
+
+  <section id="reschedule-panel" class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md"{% if not reschedule_open %} hidden{% endif %}>
+    <h2 class="font-headline text-title-lg text-on-surface">Choisir une nouvelle date et un nouveau créneau</h2>
+    <form action="{{ url_for('public.rdv_report', code=appointment.code) }}" method="post" hx-post="{{ url_for('public.rdv_report', code=appointment.code) }}" hx-target="#rdv-detail-root" hx-swap="outerHTML" class="flex flex-col gap-gutter-md">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="start_min" id="report-start-min" value="{{ report_selected_start if report_selected_start is not none else appointment.start_min }}">
+
+      <label class="flex flex-col gap-gutter-xs max-w-xs">
+        <span class="text-label-md text-on-surface">Nouvelle date</span>
+        <input type="date" name="date" value="{{ report_day.isoformat() }}" hx-get="{{ url_for('public.creneaux') }}" hx-target="#report-creneaux" hx-swap="innerHTML" hx-indicator="#slots-loading" hx-vals='{{ {"service_id": appointment.service_id, "stylist_id": appointment.stylist_id, "slot_target": "#report-start-min"}|tojson }}' class="min-h-[44px] rounded bg-surface text-on-surface border border-outline-strong px-gutter-md py-gutter-sm tabular-nums focus:border-primary focus:ring-2 focus:ring-primary">
+      </label>
+
+      {% if form_error %}
+      <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span class="text-body-md">{{ form_error }}</span>
+      </div>
+      {% endif %}
+
+      <div id="report-creneaux">
+        {% with slots = report_slots, selected_start = report_selected_start, slot_target = '#report-start-min' %}
+          {% include 'partials/creneaux.html' %}
+        {% endwith %}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Valider le report</button>
+        <button type="button" data-toggle-target="#reschedule-panel" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-surface text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-container">Fermer</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="slots-loading" class="flex items-center gap-gutter-sm text-body-sm text-on-surface-variant htmx-indicator" aria-live="polite">
+    {{ icon('progress_activity', 'text-[20px] text-primary animate-spin') }}
+    <span>Chargement des créneaux…</span>
+  </div>
+
+  <section id="cancel-confirm-panel" hidden role="alertdialog" aria-labelledby="cancel-title" class="bg-error-container rounded-md border border-error p-gutter-lg flex flex-col gap-gutter-md">
+    <h2 id="cancel-title" class="font-headline text-title-lg text-on-error-container">Confirmer l&#39;annulation ?</h2>
+    <p class="text-body-md text-on-error-container">Cette action est définitive. Votre rendez-vous du {{ appointment.date|date_fr }} à {{ appointment.start_min|hhmm }} sera immédiatement libéré.</p>
+    <form action="{{ url_for('public.rdv_annuler', code=appointment.code) }}" method="post" hx-post="{{ url_for('public.rdv_annuler', code=appointment.code) }}" hx-target="#rdv-detail-root" hx-swap="outerHTML" class="flex flex-wrap items-center gap-gutter-sm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-error text-on-error font-label text-label-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">Oui, annuler ce rendez-vous</button>
+      <button type="button" data-toggle-target="#cancel-confirm-panel" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-surface text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-container">Conserver le rendez-vous</button>
+    </form>
+  </section>
+</div>

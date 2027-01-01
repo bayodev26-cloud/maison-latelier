@@ -1,0 +1,152 @@
+{% extends "salon/base_salon.html" %}
+{% set active_page = 'parametres' %}
+{% block title %}Paramètres — Espace salon{% endblock %}
+{% block salon_main %}
+    <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl max-w-5xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <header>
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Paramètres du salon</h1>
+        <p class="text-body-md text-on-surface-variant">Gérez les prestations, les coiffeurs et les horaires d&#39;ouverture.</p>
+      </header>
+
+      {% if settings_error %}
+      <div id="settings-error" role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span class="text-body-md">{{ settings_error }}</span>
+      </div>
+      {% else %}
+      <div id="settings-error" role="alert" hidden class="p-gutter-md rounded-md bg-error-container text-on-error-container border border-error text-body-md"></div>
+      {% endif %}
+
+      <div id="saved-services" role="status" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-success-container text-on-success-container border border-sage"{% if saved != 'services' %} hidden{% endif %}>
+        {{ icon('check_circle', 'text-[20px] text-success shrink-0 mt-0.5') }}
+        <span class="text-body-md">Prestations enregistrées.</span>
+      </div>
+      <div id="saved-stylists" role="status" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-success-container text-on-success-container border border-sage"{% if saved != 'stylists' %} hidden{% endif %}>
+        {{ icon('check_circle', 'text-[20px] text-success shrink-0 mt-0.5') }}
+        <span class="text-body-md">Équipe enregistrée.</span>
+      </div>
+      <div id="saved-hours" role="status" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-success-container text-on-success-container border border-sage"{% if saved != 'hours' %} hidden{% endif %}>
+        {{ icon('check_circle', 'text-[20px] text-success shrink-0 mt-0.5') }}
+        <span class="text-body-md">Horaires enregistrés.</span>
+      </div>
+
+      <!-- Prestations -->
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-headline text-title-lg text-on-surface">Prestations</h2>
+          <button type="button" data-toggle-target="#add-service-panel" aria-controls="add-service-panel" aria-expanded="{{ 'true' if add_panel_open else 'false' }}" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Ajouter une prestation</button>
+        </div>
+
+        <form id="service-form" action="{{ url_for('salon.update_services') }}" method="post" class="flex flex-col gap-gutter-sm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[620px] text-left">
+              <thead class="border-b border-outline">
+                <tr>
+                  <th class="py-gutter-sm pr-gutter-sm text-label-sm text-on-surface-variant font-semibold">Nom</th>
+                  <th class="py-gutter-sm pr-gutter-sm text-label-sm text-on-surface-variant font-semibold">Durée (min)</th>
+                  <th class="py-gutter-sm pr-gutter-sm text-label-sm text-on-surface-variant font-semibold">Prix (€)</th>
+                  <th class="py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for s in services %}
+                <tr class="border-b border-outline last:border-b-0">
+                  <td class="py-gutter-sm pr-gutter-sm">
+                    <input type="hidden" name="service_id" value="{{ s.id }}">
+                    <input type="text" name="name" value="{{ s.name }}" required autocomplete="off" class="min-h-[44px] w-full rounded border border-outline-strong px-gutter-sm text-body-md bg-surface text-on-surface">
+                  </td>
+                  <td class="py-gutter-sm pr-gutter-sm">
+                    <input type="number" name="duration_min" value="{{ s.duration_min }}" min="1" required class="min-h-[44px] w-28 rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+                  </td>
+                  <td class="py-gutter-sm pr-gutter-sm">
+                    <input type="text" name="price_eur" value="{{ s.price_cents|price_input }}" inputmode="decimal" required class="min-h-[44px] w-28 rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+                  </td>
+                  <td class="py-gutter-sm">
+                    <button type="submit" form="delete-service-{{ s.id }}" class="min-h-[44px] px-gutter-md rounded bg-error-container text-on-error-container text-label-md hover:bg-error hover:text-on-error">Supprimer</button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <div class="flex items-center gap-gutter-sm pt-gutter-sm">
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Enregistrer les prestations</button>
+          </div>
+        </form>
+
+        {% for s in services %}
+        <form id="delete-service-{{ s.id }}" action="{{ url_for('salon.delete_service', service_id=s.id) }}" method="post" class="hidden">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        </form>
+        {% endfor %}
+
+        <div id="add-service-panel"{% if not add_panel_open %} hidden{% endif %} class="border-t border-outline pt-gutter-md mt-gutter-sm">
+          <h3 class="font-headline text-title-md text-on-surface mb-gutter-sm">Nouvelle prestation</h3>
+          <form action="{{ url_for('salon.add_service_route') }}" method="post" class="grid grid-cols-1 sm:grid-cols-4 gap-gutter-sm items-end">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-sm text-on-surface-variant">Nom</span>
+              <input type="text" name="name" required autocomplete="off" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md bg-surface text-on-surface">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-sm text-on-surface-variant">Durée (min)</span>
+              <input type="number" name="duration_min" min="1" required class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-sm text-on-surface-variant">Prix (€)</span>
+              <input type="text" name="price_eur" inputmode="decimal" required class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+            </label>
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Ajouter</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Coiffeurs -->
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-on-surface">Équipe / coiffeurs</h2>
+        <p class="text-body-md text-on-surface-variant">Décochez un coiffeur pour le rendre indisponible à la réservation (sans supprimer son historique).</p>
+        <form action="{{ url_for('salon.update_stylists') }}" method="post" class="flex flex-col gap-gutter-sm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {% for st in stylists %}
+          <label class="flex items-center gap-gutter-sm min-h-[44px] p-gutter-sm rounded border border-outline bg-surface-container-low">
+            <input type="checkbox" name="active_stylist_ids" value="{{ st.id }}"{% if st.active %} checked{% endif %} class="w-5 h-5 rounded border-outline-strong text-primary focus:ring-2 focus:ring-primary shrink-0">
+            <span class="text-body-md text-on-surface font-medium">{{ st.name }}</span>
+            <span class="text-body-sm text-on-surface-variant">{{ 'Actif' if st.active else 'Inactif' }}</span>
+          </label>
+          {% endfor %}
+          <div class="pt-gutter-sm">
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Enregistrer l&#39;équipe</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Horaires -->
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-on-surface">Horaires d&#39;ouverture</h2>
+        <p class="text-body-md text-on-surface-variant">Appliqués du lundi au samedi. Dimanche fermé.</p>
+        <form action="{{ url_for('salon.update_hours') }}" method="post" class="flex flex-col gap-gutter-md">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-on-surface">Plage du matin</span>
+              <input type="text" name="morning" value="{{ morning }}" required autocomplete="off" placeholder="09h00 – 12h30" class="min-h-[44px] rounded border border-outline-strong px-gutter-md text-body-md tabular-nums bg-surface text-on-surface">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-on-surface">Plage de l&#39;après-midi</span>
+              <input type="text" name="afternoon" value="{{ afternoon }}" required autocomplete="off" placeholder="14h00 – 18h30" class="min-h-[44px] rounded border border-outline-strong px-gutter-md text-body-md tabular-nums bg-surface text-on-surface">
+            </label>
+          </div>
+          <label class="flex flex-col gap-gutter-xs max-w-xs">
+            <span class="text-label-md text-on-surface">Marge entre rendez-vous (minutes)</span>
+            <input type="number" name="buffer_min" value="{{ buffer_min }}" min="0" max="1440" required class="min-h-[44px] rounded border border-outline-strong px-gutter-md text-body-md tabular-nums bg-surface text-on-surface">
+          </label>
+          <div>
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Enregistrer les horaires</button>
+          </div>
+        </form>
+      </section>
+
+    </main>
+{% endblock %}

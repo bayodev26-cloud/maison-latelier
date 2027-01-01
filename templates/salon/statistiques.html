@@ -1,0 +1,105 @@
+{% extends "salon/base_salon.html" %}
+{% set active_page = 'statistiques' %}
+{% block title %}Statistiques — Espace salon{% endblock %}
+{% block salon_main %}
+    <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Statistiques</h1>
+          <p id="stat-period-range" class="text-body-md text-on-surface-variant">Période du {{ stats.start|date_fr }} au {{ stats.end|date_fr }}</p>
+        </div>
+        <form action="{{ url_for('salon.statistiques') }}" method="get" class="flex items-center gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-sm text-on-surface-variant">Période</span>
+            <select name="periode" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md bg-surface text-on-surface">
+              <option value="7"{% if periode == '7' %} selected{% endif %}>7 derniers jours</option>
+              <option value="30"{% if periode == '30' %} selected{% endif %}>30 derniers jours</option>
+              <option value="mois"{% if periode == 'mois' %} selected{% endif %}>Ce mois (depuis le 1er)</option>
+              <option value="avenir"{% if periode == 'avenir' %} selected{% endif %}>7 prochains jours</option>
+            </select>
+          </label>
+          <button type="submit" class="self-end min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Afficher</button>
+        </form>
+      </header>
+
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <article class="bg-surface rounded-md border border-outline p-gutter-md shadow-[0_2px_8px_rgba(31,36,33,0.05)]">
+          <p class="text-label-sm text-on-surface-variant">Rendez-vous confirmés</p>
+          <p id="stat-confirmed" class="font-headline text-headline-md text-on-surface tabular-nums mt-gutter-xs">{{ stats.confirmed_count }}</p>
+        </article>
+        <article class="bg-surface rounded-md border border-outline p-gutter-md shadow-[0_2px_8px_rgba(31,36,33,0.05)]">
+          <p class="text-label-sm text-on-surface-variant">Annulations</p>
+          <p id="stat-cancelled" class="font-headline text-headline-md text-on-surface tabular-nums mt-gutter-xs">{{ stats.cancelled_count }}</p>
+          <p id="stat-cancel-rate" class="text-body-sm text-on-surface-variant mt-gutter-xs">Taux : {{ stats.cancel_rate }} %</p>
+        </article>
+        <article class="bg-surface rounded-md border border-outline p-gutter-md shadow-[0_2px_8px_rgba(31,36,33,0.05)]">
+          <p class="text-label-sm text-on-surface-variant">Occupation</p>
+          <p id="stat-occupancy" class="font-headline text-headline-md text-on-surface tabular-nums mt-gutter-xs">{{ stats.occupancy }} %</p>
+          <p class="text-body-sm text-on-surface-variant mt-gutter-xs">Temps réservé ÷ ouvert hors blocages (coiffeurs actifs)</p>
+        </article>
+        <article class="bg-surface rounded-md border border-outline p-gutter-md shadow-[0_2px_8px_rgba(31,36,33,0.05)]">
+          <p class="text-label-sm text-on-surface-variant">Liste d&#39;attente</p>
+          <p id="stat-wl-waiting" class="font-headline text-headline-md text-on-surface tabular-nums mt-gutter-xs">{{ stats.wl_waiting }}</p>
+          <p id="stat-wl-converted" class="text-body-sm text-on-surface-variant mt-gutter-xs">Converties : {{ stats.wl_converted }}</p>
+          <p class="text-label-sm text-on-surface-variant mt-gutter-xs">Situation actuelle, toutes périodes</p>
+        </article>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+        <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">Par prestation</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            {% for row in service_rows %}
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm text-body-md">
+                <span class="text-on-surface">{{ row.name }}</span>
+                <span class="text-on-surface-variant tabular-nums">{{ row.count }} ({{ row.share }} %)</span>
+              </div>
+              <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+                <div class="h-full rounded-full bg-primary" style="width: {{ row.width }}%"></div>
+              </div>
+            </div>
+            {% endfor %}
+            {% if not service_rows %}
+            <p class="text-body-md text-on-surface-variant">Aucune donnée sur la période.</p>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-title-lg text-on-surface">Par coiffeur</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            {% for row in stylist_rows %}
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between gap-gutter-sm text-body-md">
+                <span class="text-on-surface">{{ row.name }}</span>
+                <span class="text-on-surface-variant tabular-nums">{{ row.count }} ({{ row.share }} %)</span>
+              </div>
+              <div class="h-2 rounded-full bg-surface-container-high overflow-hidden">
+                <div class="h-full rounded-full bg-secondary" style="width: {{ row.width }}%"></div>
+              </div>
+            </div>
+            {% endfor %}
+            {% if not stylist_rows %}
+            <p class="text-body-md text-on-surface-variant">Aucune donnée sur la période.</p>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+      <section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-title-lg text-on-surface">Rendez-vous confirmés par jour de la semaine</h2>
+        <div class="flex items-end gap-gutter-md h-48 pt-gutter-md">
+          {% for d in day_counts %}
+          <div class="flex-1 flex flex-col items-center gap-gutter-xs h-full justify-end">
+            <span id="day-count-{{ d.weekday }}" class="text-label-sm text-on-surface-variant tabular-nums">{{ d.count }}</span>
+            <div data-weekday="{{ d.weekday }}" class="w-full max-w-12 rounded-t bg-primary-container border border-sage flex items-end justify-center" style="height: {{ d.height }}%;{% if d.count > 0 %} min-height: 8px;{% endif %}"></div>
+            <span class="text-label-sm text-on-surface">{{ d.label }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+    </main>
+{% endblock %}

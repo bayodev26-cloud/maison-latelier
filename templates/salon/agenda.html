@@ -1,0 +1,8 @@
+{% extends "salon/base_salon.html" %}
+{% set active_page = 'agenda' %}
+{% block title %}Agenda — Espace salon{% endblock %}
+{% block salon_main %}
+    <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+      {% include "salon/_agenda_content.html" %}
+    </main>
+{% endblock %}

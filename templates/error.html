@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Erreur {{ status_code }} — Maison L'Atelier{% endblock %}
+{% block main_class %} flex-1 max-w-[680px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}
+{% block content %}
+<section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+  <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Erreur {{ status_code }}</h1>
+  <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+    {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+    <span class="text-body-md">{{ message }}</span>
+  </div>
+  <div class="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+    <a href="{{ url_for('public.index') }}" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">Retour à l&#39;accueil</a>
+    <a href="{{ url_for('salon.connexion') }}" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-surface text-on-surface border border-outline-strong font-label text-label-md hover:bg-surface-container">Espace salon</a>
+  </div>
+</section>
+{% endblock %}

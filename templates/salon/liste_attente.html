@@ -1,0 +1,116 @@
+{% extends "salon/base_salon.html" %}
+{% set active_page = 'waitlist' %}
+{% block title %}Liste d'attente — Espace salon{% endblock %}
+{% block salon_main %}
+    <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl max-w-6xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Liste d&#39;attente</h1>
+          <p class="text-body-md text-on-surface-variant">Gérez les demandes en attente et convertissez-les en rendez-vous.</p>
+        </div>
+      </header>
+
+      {% if convert_success %}
+      <section id="convert-success" role="status" class="bg-success-container border border-sage rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start gap-gutter-sm">
+          {{ icon('check_circle', 'text-[24px] text-success shrink-0') }}
+          <div>
+            <h2 class="font-headline text-title-lg text-on-success-container">Inscription convertie en rendez-vous</h2>
+            <p class="text-body-md text-on-success-container">Le rendez-vous {{ convert_success.code }} a été créé pour {{ convert_success.client_name }} le {{ convert_success.date|date_fr }} à {{ convert_success.start_min|hhmm }}.</p>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if page_error %}
+      <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+        {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+        <span class="text-body-md">{{ page_error }}</span>
+      </div>
+      {% endif %}
+
+      <section class="bg-surface rounded-md border border-outline p-gutter-md flex flex-wrap items-end gap-gutter-md">
+        <form action="{{ url_for('salon.liste_attente') }}" method="get" class="flex flex-wrap items-end gap-gutter-sm">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="text-label-md text-on-surface">Filtrer par statut</span>
+            <select name="statut" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md bg-surface text-on-surface">
+              <option value=""{% if not statut %} selected{% endif %}>Tous</option>
+              <option value="waiting"{% if statut == 'waiting' %} selected{% endif %}>En attente</option>
+              <option value="converted"{% if statut == 'converted' %} selected{% endif %}>Converti</option>
+              <option value="cancelled"{% if statut == 'cancelled' %} selected{% endif %}>Annulé</option>
+            </select>
+          </label>
+          <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Filtrer</button>
+        </form>
+        <p class="text-body-sm text-on-surface-variant ml-auto">{{ entries|length }} inscription{{ '' if entries|length == 1 else 's' }}</p>
+      </section>
+
+      <section class="bg-surface rounded-md border border-outline shadow-[0_2px_8px_rgba(31,36,33,0.05)] overflow-x-auto">
+        <table class="w-full min-w-[760px] text-left">
+          <thead class="bg-surface-container border-b border-outline">
+            <tr>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Client</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Téléphone</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Prestation</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Coiffeur</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Date souhaitée</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Statut</th>
+              <th class="px-gutter-md py-gutter-sm text-label-sm text-on-surface-variant font-semibold">Actions</th>
+            </tr>
+          </thead>
+          {% include "salon/_waitlist_rows.html" %}
+        </table>
+      </section>
+
+      <section id="convert-modal"{% if not convert_entry %} hidden{% endif %} class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+        {% if convert_entry %}
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h2 class="font-headline text-title-lg text-on-surface">Convertir l&#39;inscription de {{ convert_entry.client_name }}</h2>
+            <p class="text-body-md text-on-surface-variant">Choisissez un créneau pour créer le rendez-vous.</p>
+          </div>
+          <a href="{{ url_for('salon.liste_attente', statut=statut) }}" aria-label="Fermer" class="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded hover:bg-surface-container">{{ icon('close', 'text-[20px]') }}</a>
+        </div>
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm text-body-md">
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline"><dt class="text-label-sm text-on-surface-variant">Prestation</dt><dd class="font-medium text-on-surface">{{ services_map[convert_entry.service_id].name if convert_entry.service_id in services_map else '—' }}</dd></div>
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline"><dt class="text-label-sm text-on-surface-variant">Téléphone</dt><dd class="font-medium text-on-surface tabular-nums">{{ convert_entry.client_phone }}</dd></div>
+          <div class="p-gutter-sm rounded bg-surface-container-low border border-outline"><dt class="text-label-sm text-on-surface-variant">Code inscription</dt><dd class="font-code text-code-md text-on-surface">{{ convert_entry.code }}</dd></div>
+        </dl>
+        <form action="{{ url_for('salon.convertir_waitlist', code=convert_entry.code) }}" method="post" class="flex flex-col gap-gutter-md">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-on-surface">Date</span>
+              <input type="date" name="date" value="{{ conv_date.isoformat() if conv_date else '' }}" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-on-surface">Coiffeur</span>
+              <select name="stylist_id" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md bg-surface text-on-surface">
+                {% for st in conv_stylists %}
+                <option value="{{ st.id }}"{% if st.id == conv_stylist_id %} selected{% endif %}>{{ st.name }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="text-label-md text-on-surface">Créneau</span>
+              <select name="start_min" class="min-h-[44px] rounded border border-outline-strong px-gutter-sm text-body-md tabular-nums bg-surface text-on-surface">
+                {% for s in conv_slots %}
+                <option value="{{ s }}">{{ s|hhmm }}</option>
+                {% endfor %}
+                {% if not conv_slots %}
+                <option value="">Aucun créneau disponible</option>
+                {% endif %}
+              </select>
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Créer le rendez-vous</button>
+            <a href="{{ url_for('salon.liste_attente', statut=statut) }}" class="inline-flex items-center min-h-[44px] px-gutter-md rounded bg-surface border border-outline-strong text-label-md text-on-surface hover:bg-surface-container">Fermer</a>
+          </div>
+        </form>
+        {% endif %}
+      </section>
+
+    </main>
+{% endblock %}

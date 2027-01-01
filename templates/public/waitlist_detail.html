@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Inscription liste d'attente — Maison L'Atelier{% endblock %}
+{% block main_class %} flex-1 max-w-[680px] w-full mx-auto px-gutter-md md:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg {% endblock %}
+{% block content %}
+<section class="bg-surface rounded-md border border-outline p-gutter-lg shadow-[0_2px_8px_rgba(31,36,33,0.05)] flex flex-col gap-gutter-md">
+  <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-gutter-sm">
+    <div>
+      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-background">Inscription liste d&#39;attente {{ entry.code }}</h1>
+      <p class="text-body-md text-on-surface-variant">Consultez le statut de votre demande.</p>
+    </div>
+    <span id="waitlist-status-badge" data-status="{{ entry.status }}" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-surface-container text-on-surface self-start">
+      <span class="text-label-sm font-semibold">{{ {'waiting':'En attente','cancelled':'Annulé','converted':'Converti','offered':'Proposé'}.get(entry.status, entry.status) }}</span>
+    </span>
+  </div>
+
+  {% if page_error %}
+  <div role="alert" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-error-container text-on-error-container border border-error">
+    {{ icon('error', 'text-[20px] text-error shrink-0 mt-0.5') }}
+    <span class="text-body-md">{{ page_error }}</span>
+  </div>
+  {% endif %}
+
+  <div class="bg-surface-container-low rounded-md border border-outline p-gutter-md">
+    <p class="text-label-sm text-on-surface-variant">Code d&#39;inscription</p>
+    <p class="font-code text-code-lg text-on-surface tracking-widest">{{ entry.code }}</p>
+  </div>
+
+  <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md text-body-md">
+    <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+      <dt class="text-label-sm text-on-surface-variant">Nom</dt>
+      <dd class="font-title text-title-md text-on-surface">{{ entry.client_name }}</dd>
+    </div>
+    <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+      <dt class="text-label-sm text-on-surface-variant">Téléphone</dt>
+      <dd class="font-title text-title-md text-on-surface tabular-nums">{{ entry.client_phone }}</dd>
+    </div>
+    <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+      <dt class="text-label-sm text-on-surface-variant">Prestation</dt>
+      <dd class="font-title text-title-md text-on-surface">{{ service.name if service else '—' }}</dd>
+    </div>
+    <div class="p-gutter-sm rounded bg-surface-container-low border border-outline">
+      <dt class="text-label-sm text-on-surface-variant">Coiffeur souhaité</dt>
+      <dd class="font-title text-title-md text-on-surface">{{ stylist.name if stylist else 'Sans préférence' }}</dd>
+    </div>
+    <div class="p-gutter-sm rounded bg-surface-container-low border border-outline sm:col-span-2">
+      <dt class="text-label-sm text-on-surface-variant">Date souhaitée</dt>
+      <dd class="font-title text-title-md text-on-surface tabular-nums">{{ entry.date|date_fr_cap if entry.date else 'Indifférente' }}</dd>
+    </div>
+  </dl>
+
+  {% if entry.status == 'waiting' %}
+  <form action="{{ url_for('public.liste_attente_annuler', code=entry.code) }}" method="post" class="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-error-container text-on-error-container border border-error font-label text-label-lg hover:bg-error hover:text-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error">Annuler cette inscription</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% set target = slot_target|default('#field-start-min', true) %}
+{% set sel = selected_start|default(none) %}
+{% set active_cls = 'min-h-[44px] rounded border-2 border-primary bg-primary text-on-primary tabular-nums text-label-md font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' %}
+{% set inactive_cls = 'min-h-[44px] rounded border border-sage bg-success-container text-on-success-container hover:border-primary tabular-nums text-label-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary' %}
+<div data-slots-group="true" class="flex flex-col gap-gutter-md">
+{% if slots %}
+  {% for label, lo, hi in [('Matin', 0, 780), ('Après-midi', 780, 1441)] %}
+    {% set group = [] %}
+    {% for s in slots if s >= lo and s < hi %}{% set _ = group.append(s) %}{% endfor %}
+    {% if group %}
+  <div>
+    <h3 class="text-label-md text-on-surface-variant mb-gutter-sm">{{ label }}</h3>
+    <div class="grid grid-cols-3 sm:grid-cols-6 gap-gutter-xs">
+      {% for s in group %}
+      {% set is_sel = (sel is not none and s == sel) %}
+      <button type="button" value="{{ s }}" data-start-min="{{ s }}" data-slot-target="{{ target }}" aria-pressed="{{ 'true' if is_sel else 'false' }}" class="{{ active_cls if is_sel else inactive_cls }}">{{ s|hhmm }}</button>
+      {% endfor %}
+    </div>
+  </div>
+    {% endif %}
+  {% endfor %}
+{% else %}
+  <div class="p-gutter-md rounded-md bg-surface-container text-on-surface-variant text-body-sm flex flex-wrap items-center justify-between gap-gutter-sm">
+    <span>Aucun créneau disponible à cette date.</span>
+    <a href="{{ url_for('public.liste_attente') }}" class="text-primary font-medium underline underline-offset-2 min-h-[44px] inline-flex items-center">Rejoindre la liste d&#39;attente</a>
+  </div>
+{% endif %}
+</div>

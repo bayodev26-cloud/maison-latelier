@@ -1,0 +1,25 @@
+# Secrets et environnement local
+.env
+.env.*
+!.env.example
+
+# Bases de données locales et fichiers d'exécution du serveur
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.log
+*.pid
+.gunicorn/
+
+# Brouillons d'architecture de l'étape 1 (fichiers vides locaux)
+propositions/
+
+# Python / caches / couverture
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
